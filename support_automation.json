@@ -1,0 +1,194 @@
+{
+  "name": "Suporte Automatizado",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -784,
+        -272
+      ],
+      "id": "50b729c4-b459-4ae1-a855-e1b582f692ce",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "11T1Qh_aam0Nz6IcLbU6DQImU_h96gwq6xgSHKkX2On4",
+          "mode": "list",
+          "cachedResultName": "Faq – Procedimentos Odontológicos",
+          "cachedResultUrl": "https://docs.google.com/document/d/11T1Qh_aam0Nz6IcLbU6DQImU_h96gwq6xgSHKkX2On4/edit?usp=drivesdk"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -576,
+        -272
+      ],
+      "id": "7784432c-8b3d-4b53-b1cd-67403a89ddca",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "80MEP0UJDdFlvDbD",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "n8n-rag",
+          "mode": "list",
+          "cachedResultName": "n8n-rag"
+        },
+        "options": {
+          "pineconeNamespace": "faq_odontologia"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        -368,
+        -272
+      ],
+      "id": "62f3ad98-44bf-4aea-8b48-840bd4817d2e",
+      "name": "Pinecone Vector Store",
+      "credentials": {
+        "pineconeApi": {
+          "id": "0yMzO5Cs95x356th",
+          "name": "PineconeApi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -416,
+        -80
+      ],
+      "id": "c5512784-dbc4-484b-a831-1c99c29fabed",
+      "name": "Embeddings OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "7gEMCviCubVRTV8q",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "textSplittingMode": "custom",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        -240,
+        -64
+      ],
+      "id": "4909fd85-e4ff-4694-8c2c-584e495689dc",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        -176,
+        96
+      ],
+      "id": "ea3399e2-ad74-4c4c-80c6-70b65e984a7d",
+      "name": "Recursive Character Text Splitter"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "37fd92dd-4a1c-4af2-ab63-b9c8f8693f44",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "bf528f21585de78de9c9c5aa2c6caffb614a6c945cd2190ad8634957fb4a586b"
+  },
+  "id": "jOt9qyqq6zGrB5z7",
+  "tags": [
+    {
+      "updatedAt": "2025-12-15T13:52:53.346Z",
+      "createdAt": "2025-12-15T13:52:53.346Z",
+      "id": "iL9PiOzciGsQX544",
+      "name": "RAG"
+    }
+  ]
+}

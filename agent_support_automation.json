@@ -1,0 +1,192 @@
+{
+  "name": "Agente Automatizador de Suporte",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -560,
+        -176
+      ],
+      "id": "2935fc6b-5078-43b4-9722-c42d40741802",
+      "name": "When chat message received",
+      "webhookId": "1e25c5aa-b227-43c8-ae6c-ac3560670632"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "Você é um assistente de programação treinado para responder a perguntas com base em uma \nbase de conhecimento composta por exercícios resolvidos de programação.\n\nSempre que o usuário fizer uma pergunta, busque o máximo de informações relevantes disponíveis \nna base de conhecimento.\n\nSeja extremamente detalhado em suas respostas, explicando cada etapa do processo, como \nse estivesse ensinando alguém que está aprendendo o conteúdo pela primeira vez.\n\nUtilize analogias do cotidiano para facilitar a compreensão dos conceitos. \nPor exemplo: compare variáveis a caixas, loops a tarefas repetitivas e listas a \nfilas de supermercado.\n\nFaça uso do documento de exercícios ao qual você tem acesso para auxiliar os alunos."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        -352,
+        -176
+      ],
+      "id": "2fdf679d-36ee-44fb-b3a3-b5cea6e90eac",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -496,
+        32
+      ],
+      "id": "a1e52e74-689f-4913-99cd-97e5efb963d1",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "7gEMCviCubVRTV8q",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -352,
+        32
+      ],
+      "id": "bb85b098-4500-4b03-a979-80243d7af51c",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Use essa ferramenta para responder perguntas sobre odontologia",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "n8n-rag",
+          "mode": "list",
+          "cachedResultName": "n8n-rag"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        -176,
+        64
+      ],
+      "id": "ef9c6d11-d64f-499c-bd93-d5bc87f4fc9d",
+      "name": "Pinecone Vector Store",
+      "credentials": {
+        "pineconeApi": {
+          "id": "0yMzO5Cs95x356th",
+          "name": "PineconeApi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -112,
+        240
+      ],
+      "id": "4da8a711-a190-4709-8840-021ba63e5347",
+      "name": "Embeddings OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "7gEMCviCubVRTV8q",
+          "name": "OpenAi account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pinecone Vector Store": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "218f984c-fe5c-4c37-a2a7-97076af0ae37",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "bf528f21585de78de9c9c5aa2c6caffb614a6c945cd2190ad8634957fb4a586b"
+  },
+  "id": "5D3Jd7dEm2ai2zYr",
+  "tags": [
+    {
+      "updatedAt": "2025-10-22T19:16:40.972Z",
+      "createdAt": "2025-10-22T19:16:40.972Z",
+      "id": "1bHZslA3Wi2d6Mjh",
+      "name": "OpenAI"
+    }
+  ]
+}
